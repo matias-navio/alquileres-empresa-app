@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alquileres Empresa App</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <section id="auth-section" class="auth-shell hidden">
+      <article class="panel auth-panel">
+        <div class="section-heading auth-heading">
+          <div>
+            <p class="eyebrow">Acceso multiusuario</p>
+            <h1>Alquileres Empresa App</h1>
+            <p class="hero-copy">
+              Mismo flujo de evaluación, pero listo para Render con PostgreSQL, Cloudinary y login por usuario.
+            </p>
+          </div>
+        </div>
+
+        <div class="auth-grid">
+          <form id="login-form" class="panel auth-card auth-form-panel">
+            <div>
+              <p class="eyebrow">Login</p>
+              <h2>Ingresá para continuar</h2>
+              <p class="muted">Todos los usuarios autenticados pueden ver, crear, editar y eliminar opciones.</p>
+            </div>
+
+            <label>
+              <span>Email</span>
+              <input id="login-email" name="email" type="email" autocomplete="username" required />
+            </label>
+            <label>
+              <span>Contraseña</span>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <div id="login-feedback" class="form-feedback hidden"></div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Ingresar</button>
+            </div>
+          </form>
+
+          <form id="bootstrap-form" class="panel auth-card auth-form-panel hidden">
+            <div>
+              <p class="eyebrow">Bootstrap inicial</p>
+              <h2>Crear primer admin</h2>
+              <p class="muted">
+                Usá esto una sola vez si la base quedó vacía. Después podés desactivar <code>BOOTSTRAP_TOKEN</code>.
+              </p>
+            </div>
+
+            <label>
+              <span>Bootstrap token</span>
+              <input id="bootstrap-token" name="bootstrapToken" type="password" required />
+            </label>
+            <label>
+              <span>Nombre</span>
+              <input id="bootstrap-name" name="fullName" type="text" placeholder="Admin general" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input id="bootstrap-email" name="email" type="email" required />
+            </label>
+            <label>
+              <span>Contraseña</span>
+              <input id="bootstrap-password" name="password" type="password" minlength="8" required />
+            </label>
+            <div id="bootstrap-feedback" class="form-feedback hidden"></div>
+            <div class="form-actions">
+              <button class="button button-secondary" type="submit">Crear admin inicial</button>
+            </div>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <div id="app-shell" class="shell hidden">
+      <header class="app-header panel">
+        <div class="header-main">
+          <div>
+            <p class="eyebrow">Evaluación colaborativa de oficinas</p>
+            <h1>Alquileres Empresa App</h1>
+            <p class="hero-copy">
+              Compará oficinas con una lectura rápida, costos reales claros y una ficha completa en
+              modal cuando necesitás bajar al detalle.
+            </p>
+          </div>
+
+          <div class="header-actions header-actions-stack">
+            <div class="user-session-box">
+              <span id="current-user-chip" class="chip chip-soft">Sin sesión</span>
+              <button id="logout-button" class="button button-ghost" type="button">Salir</button>
+            </div>
+            <div class="header-actions">
+              <button id="new-option-button" class="button button-primary">+ Nueva opción</button>
+              <button id="refresh-button" class="button button-secondary">Actualizar datos</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-nav-row">
+          <nav class="top-nav" aria-label="Secciones principales">
+            <a class="nav-pill" href="#dashboard-section">Dashboard</a>
+            <a class="nav-pill" href="#filters-section">Filtros</a>
+            <a class="nav-pill" href="#options-section">Opciones</a>
+          </nav>
+
+          <div class="header-status">
+            <span id="selection-chip" class="chip chip-soft">Sin selección</span>
+            <span id="active-filters-chip" class="chip chip-soft">Sin filtros activos</span>
+          </div>
+        </div>
+      </header>
+
+      <section id="dashboard-section" class="dashboard-grid">
+        <article class="panel panel-spotlight">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">Vista general</p>
+              <h2>Resumen ejecutivo</h2>
+            </div>
+          </div>
+
+          <div class="spotlight-grid">
+            <div class="spotlight-copy">
+              <h3>Escaneá rápido y abrí detalle sólo cuando haga falta.</h3>
+              <p class="muted">
+                El ranking, presupuesto, filtros y tabla quedan a mano. El detalle de la oficina vive
+                en un modal limpio para no ensuciar la pantalla principal.
+              </p>
+            </div>
+
+            <div class="spotlight-side">
+              <div class="spotlight-metric">
+                <span>Presupuesto actual</span>
+                <strong id="budget-chip">Sin definir</strong>
+              </div>
+              <div class="spotlight-metric">
+                <span>Opciones visibles</span>
+                <strong id="table-count">0 opciones</strong>
+              </div>
+            </div>
+          </div>
+
+          <section class="stats-grid" id="stats-grid"></section>
+        </article>
+
+        <article class="panel panel-budget">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">Presupuesto base</p>
+              <h2>Rango mensual</h2>
+            </div>
+          </div>
+
+          <form id="settings-form" class="form-grid compact-form single-column-form">
+            <label>
+              <span>Mínimo</span>
+              <input type="number" min="0" step="1000" id="budget-min" placeholder="Ej: 1200000" />
+            </label>
+            <label>
+              <span>Máximo</span>
+              <input type="number" min="0" step="1000" id="budget-max" placeholder="Ej: 1800000" />
+            </label>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Guardar presupuesto</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel panel-ranking">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">Ranking</p>
+              <h2>Criterio actual</h2>
+            </div>
+          </div>
+
+          <ul class="weight-list compact-list">
+            <li><strong>40%</strong> Precio vs. presupuesto</li>
+            <li><strong>30%</strong> Ubicación manual</li>
+            <li><strong>20%</strong> Metros cuadrados</li>
+            <li><strong>10%</strong> Costo mensual real</li>
+          </ul>
+          <p class="muted panel-note">La lógica no cambia: sólo se ordena mejor para decidir más rápido.</p>
+        </article>
+
+        <article id="filters-section" class="panel panel-filters">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Filtros</p>
+              <h2>Acotá la búsqueda</h2>
+              <p class="section-note muted">
+                Todo el filtrado sigue siendo inmediato, pero ahora queda agrupado en un bloque más claro.
+              </p>
+            </div>
+            <button id="clear-filters-button" class="button button-ghost" type="button">Limpiar</button>
+          </div>
+
+          <form id="filters-form" class="form-grid filters-grid">
+            <label>
+              <span>Barrio</span>
+              <input type="text" id="filter-barrio" placeholder="Palermo" />
+            </label>
+            <label>
+              <span>Zona</span>
+              <input type="text" id="filter-zona" placeholder="Norte" />
+            </label>
+            <label>
+              <span>Precio mínimo</span>
+              <input type="number" id="filter-price-min" min="0" step="1000" />
+            </label>
+            <label>
+              <span>Precio máximo</span>
+              <input type="number" id="filter-price-max" min="0" step="1000" />
+            </label>
+            <label>
+              <span>Total mensual mínimo</span>
+              <input type="number" id="filter-total-min" min="0" step="1000" />
+            </label>
+            <label>
+              <span>Total mensual máximo</span>
+              <input type="number" id="filter-total-max" min="0" step="1000" />
+            </label>
+            <label>
+              <span>m² mínimos</span>
+              <input type="number" id="filter-meters-min" min="0" step="1" />
+            </label>
+            <label class="checkbox-inline filter-toggle">
+              <input type="checkbox" id="filter-with-attachments" />
+              <span>Solo con adjuntos</span>
+            </label>
+          </form>
+        </article>
+      </section>
+
+      <section id="options-section" class="options-layout">
+        <article class="panel options-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Opciones</p>
+              <h2>Comparativa principal</h2>
+              <p class="section-note muted">
+                “Ver” abre la ficha completa en modal. Editar y eliminar mantienen el mismo flujo actual.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ranking</th>
+                  <th>Oficina</th>
+                  <th>Total mensual</th>
+                  <th>Precio</th>
+                  <th>m²</th>
+                  <th>Adjuntos</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="options-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="empty-state" class="empty-state hidden">
+            <h3>Todavía no hay opciones para mostrar</h3>
+            <p>Cargá una oficina o relajá filtros para ver la comparativa.</p>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <dialog id="detail-dialog" class="dialog detail-dialog">
+      <div class="dialog-form detail-dialog-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Ficha de propiedad</p>
+            <h2>Detalle de oficina</h2>
+          </div>
+          <div class="dialog-actions">
+            <button id="detail-edit-button" class="button button-secondary" type="button">Editar</button>
+            <button id="close-detail-button" class="button button-ghost" type="button">Cerrar</button>
+          </div>
+        </div>
+
+        <div id="detail-modal-content" class="detail-empty">
+          Seleccioná una opción y usá “Ver” para abrir la ficha completa.
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="option-dialog" class="dialog">
+      <form id="option-form" class="dialog-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Opción de alquiler</p>
+            <h2 id="dialog-title">Nueva oficina</h2>
+          </div>
+          <button id="close-dialog-button" class="button button-ghost" type="button">Cerrar</button>
+        </div>
+
+        <input type="hidden" id="option-id" />
+
+        <div class="form-grid">
+          <label>
+            <span>Barrio *</span>
+            <input id="field-barrio" name="barrio" required />
+          </label>
+          <label>
+            <span>Calle *</span>
+            <input id="field-calle" name="calle" required />
+          </label>
+          <label>
+            <span>Número *</span>
+            <input id="field-numero" name="numero" required />
+          </label>
+          <label>
+            <span>Zona *</span>
+            <input id="field-zona" name="zona" required />
+          </label>
+          <label>
+            <span>Precio ARS *</span>
+            <input id="field-precio" name="precio" type="number" min="0" step="1000" required />
+          </label>
+          <label>
+            <span>Metros cuadrados *</span>
+            <input id="field-metros" name="metrosCuadrados" type="number" min="0" step="1" required />
+          </label>
+          <label>
+            <span>Expensas ARS</span>
+            <input id="field-expensas" name="expensas" type="number" min="0" step="1000" value="0" />
+          </label>
+          <label>
+            <span>Impuestos ARS</span>
+            <input id="field-impuestos" name="impuestos" type="number" min="0" step="1000" value="0" />
+          </label>
+          <label>
+            <span>Otros costos ARS</span>
+            <input id="field-otros-costos" name="otrosCostos" type="number" min="0" step="1000" value="0" />
+          </label>
+          <label>
+            <span>Nota de ubicación (1-5)</span>
+            <select id="field-ubicacion-rating" name="ubicacionRating">
+              <option value="1">1 - floja</option>
+              <option value="2">2</option>
+              <option value="3" selected>3 - correcta</option>
+              <option value="4">4</option>
+              <option value="5">5 - excelente</option>
+            </select>
+          </label>
+          <label class="full-width">
+            <span>Contacto *</span>
+            <input id="field-contacto" name="contacto" required placeholder="Nombre, teléfono o mail" />
+          </label>
+          <label class="full-width">
+            <span>Observaciones *</span>
+            <textarea id="field-observaciones" name="observaciones" rows="4" required></textarea>
+          </label>
+          <label class="full-width">
+            <span>Adjuntar archivos</span>
+            <input id="field-attachments" name="attachments" type="file" multiple />
+          </label>
+          <div class="full-width existing-attachments">
+            <span>Adjuntos actuales</span>
+            <div id="existing-attachments-list" class="attachment-edit-list muted">Sin adjuntos cargados.</div>
+          </div>
+        </div>
+
+        <div id="form-feedback" class="form-feedback hidden"></div>
+
+        <div class="dialog-actions">
+          <button class="button button-primary" type="submit">Guardar opción</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="stat-card-template">
+      <article class="stat-card">
+        <p class="eyebrow stat-label"></p>
+        <h3 class="stat-value"></h3>
+        <p class="muted stat-caption"></p>
+      </article>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

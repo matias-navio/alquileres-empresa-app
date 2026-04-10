@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: alquileres-empresa-app
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: alquileres-empresa-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AUTH_COOKIE_NAME
+        value: alquileres_empresa_session
+      - key: AUTH_COOKIE_MAX_AGE_MS
+        value: "604800000"
+      - key: BOOTSTRAP_TOKEN
+        generateValue: true
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: alquileres-empresa-app
+
+databases:
+  - name: alquileres-empresa-db
+    plan: basic-256mb

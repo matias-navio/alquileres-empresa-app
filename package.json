@@ -1,0 +1,27 @@
+{
+  "name": "alquileres-empresa-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App local para comparar opciones de alquiler corporativo.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon --exec \"node --no-warnings -r dotenv/config\" server.js",
+    "start": "node --no-warnings -r dotenv/config server.js",
+    "check": "node scripts/check-syntax.js",
+    "bootstrap:user": "node -r dotenv/config scripts/bootstrap-user.js",
+    "migrate:sqlite": "node -r dotenv/config scripts/migrate-sqlite-to-postgres.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.7.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
